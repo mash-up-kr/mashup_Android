@@ -7,7 +7,7 @@ on:
     branches: [ "develop", "refactor**", "fix**", "feat**", "feature**", "chore**", "test**" ]
 
 jobs:
-  build:
+  lint:
 
     runs-on: ubuntu-latest
 

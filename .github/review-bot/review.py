@@ -19,6 +19,7 @@ import argparse
 import base64
 import datetime as dt
 import fnmatch
+import functools
 import json
 import os
 import posixpath
@@ -312,7 +313,23 @@ TOOLS = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "find_files",
+        "description": (
+            "PR head 커밋의 전체 파일 경로에서 glob 패턴에 맞는 경로를 찾는다. "
+            "`*`는 `/`를 포함한 모든 문자와 맞는다. 예: `*WebViewViewModel.kt`, `feature/*/build.gradle`, "
+            "`*/res/values*/strings.xml`. 파일 내용은 검색하지 않는다."
+        ),
+        "strict": True,
+        "input_schema": {
+            "type": "object",
+            "properties": {"pattern": {"type": "string"}},
+            "required": ["pattern"],
+            "additionalProperties": False,
+        },
+    },
 ]
+MAX_FIND_RESULTS = 100
 
 
 def split_frontmatter(text: str) -> tuple[list[str], str]:
@@ -389,9 +406,34 @@ def safe_repo_path(path: str) -> str:
     return normalized
 
 
+@functools.cache
+def repo_paths(gh: GitHub, sha: str) -> tuple[list[str], bool]:
+    """PR head의 전체 파일 경로와 목록이 잘렸는지 여부."""
+    tree = gh.get(f"git/trees/{sha}", params={"recursive": "1"}).json()
+    return [e["path"] for e in tree["tree"] if e["type"] == "blob"], tree.get("truncated", False)
+
+
+def find_files(gh: GitHub, sha: str, pattern: str) -> tuple[str, bool]:
+    pattern = pattern.strip().lstrip("/")
+    if not pattern:
+        return "패턴이 비어 있다", True
+    paths, truncated = repo_paths(gh, sha)
+    matched = [p for p in paths if fnmatch.fnmatchcase(p, pattern)]
+    if not matched:
+        return f"`{pattern}`에 맞는 파일이 없다", False
+    lines = matched[:MAX_FIND_RESULTS]
+    if len(matched) > MAX_FIND_RESULTS:
+        lines.append(f"[{len(matched)}개 중 앞 {MAX_FIND_RESULTS}개만 보여 준다. 패턴을 좁힌다]")
+    if truncated:
+        lines.append("[레포가 커서 전체 경로 목록이 잘렸다. 일부 파일은 빠졌을 수 있다]")
+    return "\n".join(lines), False
+
+
 def run_tool(gh: GitHub, sha: str, name: str, tool_input: dict) -> tuple[str, bool]:
     """도구를 실행하고 (결과, 오류 여부)를 돌려준다. PR 코드는 GitHub API로만 읽는다."""
     try:
+        if name == "find_files":
+            return find_files(gh, sha, tool_input["pattern"])
         path = safe_repo_path(tool_input["path"])
         response = gh.session.get(gh._url(f"contents/{path}"), params={"ref": sha}, timeout=30)
         if response.status_code == 404:
@@ -458,7 +500,8 @@ def call_claude(gh: GitHub, pr: PullRequest, files: list[ChangedFile], usage: Us
                 if block.type != "tool_use":
                     continue
                 output, is_error = run_tool(gh, pr.head_sha, block.name, block.input)
-                print(f"[tool] {block.name}({block.input.get('path', '')}) error={is_error} chars={len(output)}")
+                arg = block.input.get("path", block.input.get("pattern", ""))
+                print(f"[tool] {block.name}({arg}) error={is_error} chars={len(output)}")
                 results.append({"type": "tool_result", "tool_use_id": block.id,
                                 "content": output, "is_error": is_error})
             messages.append({"role": "user", "content": results})

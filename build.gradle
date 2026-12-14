@@ -33,3 +33,14 @@ subprojects {
         }
     }
 }
+
+// 커밋 메시지 규칙(.githooks/commit-msg) 적용
+tasks.register('installGitHooks', Exec) {
+    commandLine 'git', 'config', 'core.hooksPath', '.githooks'
+    ignoreExitValue = true
+}
+subprojects {
+    tasks.matching { it.name == 'preBuild' }.configureEach {
+        dependsOn rootProject.tasks.named('installGitHooks')
+    }
+}

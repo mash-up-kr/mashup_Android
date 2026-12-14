@@ -1,0 +1,40 @@
+#!/bin/sh
+#
+# 커밋 메시지 첫 줄이 Commit Rule(README.md)의 이모지로 시작하는지 검사한다.
+#   🛠 refactor / 🐛 fix / 🧸 feat / 🧀 chore / 🌱 docs / 🍰 test / 📦 release
+
+msg_file="$1"
+subject=$(grep -v '^#' "$msg_file" | sed '/^[[:space:]]*$/d' | head -n 1)
+
+case "$subject" in
+    "Merge "* | "Revert "* | "fixup! "* | "squash! "* | "amend! "*)
+        exit 0
+        ;;
+esac
+
+for emoji in "🛠" "🐛" "🧸" "🧀" "🌱" "🍰" "📦"; do
+    case "$subject" in
+        "$emoji"*)
+            # 이모지(와 변형 선택자 U+FE0F) 뒤에 내용이 있어야 한다.
+            rest=$(printf '%s' "${subject#"$emoji"}" | sed 's/^️//; s/^[[:space:]]*//')
+            [ -n "$rest" ] && exit 0
+            ;;
+    esac
+done
+
+cat >&2 <<RULE
+✋ 커밋 메시지가 Commit Rule을 따르지 않습니다.
+
+  입력: $subject
+
+  🛠 refactor : 새로운 기능이 아닌 코드를 재정비 하였을 때 (변수 이름 바꾸기)
+  🐛 fix      : 버그 수정
+  🧸 feat     : 새로운 기능 추가
+  🧀 chore    : 빌드 업무 수정, 패키지 매니저 수정
+  🌱 docs     : 문서 변경
+  🍰 test     : 누락된 테스트 추가, 생산적인 코드 생성은 없음
+  📦 release  : 앱 버전 정보 업데이트
+
+  예) 🐛 collectPermissionState 사용하도록 수정
+RULE
+exit 1

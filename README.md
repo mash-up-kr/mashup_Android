@@ -26,3 +26,6 @@ MashUp Official App
 - 🧀chore : 빌드 업무 수정, 패키지 매니저 수정
 - 🌱docs : 문서 변경
 - 🍰test : 누락된 테스트 추가, 생산적인 코드 생성은 없음
+- 📦release : 앱 버전 정보 업데이트
+
+> 커밋 메시지는 `.githooks/commit-msg` 훅으로 검사합니다. 빌드(`preBuild`) 시 자동으로 `git config core.hooksPath .githooks`가 적용되며, 바로 적용하려면 `./gradlew installGitHooks`를 실행하세요.

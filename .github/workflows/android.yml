@@ -5,7 +5,7 @@ on:
     branches: [ "develop" ]
   pull_request:
     types: [opened, synchronize, ready_for_review, edited]
-    branches: [ "main", "develop", "refactor/**", "fix/**", "feat/**", "feature/**", "chore/**", "test/**" ]
+    branches: [ "main", "develop", "feature/**", "fix/**", "refactor/**", "docs/**", "chore/**", "test/**" ]
 
 jobs:
   build:

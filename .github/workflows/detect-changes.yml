@@ -1,0 +1,44 @@
+name: Detect Changes
+
+# android.yml, lint_check.yml이 사전 조건으로 호출한다.
+# 문서/스크립트만 바뀐 경우 android=false를 내보내 Gradle job을 skip 시킨다.
+# (required check는 skipped를 통과로 취급하므로 paths 트리거 필터 대신 이 방식을 쓴다.)
+on:
+  workflow_call:
+    outputs:
+      android:
+        description: "Android 빌드에 영향을 주는 파일이 바뀌었으면 'true'"
+        value: ${{ jobs.changes.outputs.android }}
+
+jobs:
+  changes:
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pull-requests: read
+
+    outputs:
+      android: ${{ steps.filter.outputs.android }}
+
+    steps:
+    # pull_request는 API로 파일 목록을 읽으므로 checkout이 필요 없다.
+    - uses: actions/checkout@v4
+      if: github.event_name == 'push'
+
+    - uses: dorny/paths-filter@v3
+      id: filter
+      with:
+        # push일 때 같은 브랜치의 직전 커밋(github.event.before)과 비교한다.
+        base: ${{ github.ref_name }}
+        predicate-quantifier: every
+        filters: |
+          android:
+            - '**'
+            - '!**/*.md'
+            - '!.claude/**'
+            - '!.githooks/**'
+            - '!.github/ISSUE_TEMPLATE/**'
+            - '!.github/pull_request_template.md'
+            - '!.github/CODEOWNERS'

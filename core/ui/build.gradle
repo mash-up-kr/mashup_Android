@@ -33,7 +33,7 @@ android {
 }
 
 dependencies {
-    implementation platform(libs.androidx.compose.bom)
+    api platform(libs.androidx.compose.bom)
     androidTestImplementation libs.bundles.androidx.compose
 
     implementation project(":core:common")

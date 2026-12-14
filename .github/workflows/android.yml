@@ -4,7 +4,7 @@ on:
   push:
     branches: [ "develop" ]
   pull_request:
-    types: [opened, synchronize, ready_for_review, edited]
+    types: [opened, synchronize, ready_for_review]
     branches: [ "main", "develop", "feature/**", "fix/**", "refactor/**", "docs/**", "chore/**", "test/**" ]
 
 jobs:

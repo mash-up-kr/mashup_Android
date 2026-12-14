@@ -4,7 +4,7 @@ on:
   push:
     branches: [ "develop" ]
   pull_request:
-    branches: [ "main", "develop", "refactor**", "fix**", "feat**", "feature**", "chore**", "test**" ]
+    branches: [ "main", "develop", "feature/**", "fix/**", "refactor/**", "docs/**", "chore/**", "test/**" ]
 
 jobs:
   lint:

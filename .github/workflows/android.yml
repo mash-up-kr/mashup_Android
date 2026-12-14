@@ -8,7 +8,16 @@ on:
     branches: [ "main", "develop", "feature/**", "fix/**", "refactor/**", "docs/**", "chore/**", "test/**" ]
 
 jobs:
+  changes:
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/detect-changes.yml
+
   build:
+    needs: changes
+    # 감지 job이 실패해도(output 없음) skip으로 통과되지 않도록 'false'일 때만 건너뛴다.
+    if: ${{ !cancelled() && needs.changes.outputs.android != 'false' }}
 
     runs-on: ubuntu-latest
 

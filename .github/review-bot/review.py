@@ -25,6 +25,7 @@ import os
 import posixpath
 import re
 import sys
+import tarfile
 from dataclasses import dataclass, field
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -328,8 +329,26 @@ TOOLS = [
             "additionalProperties": False,
         },
     },
+    {
+        "name": "search_code",
+        "description": (
+            "PR head 커밋의 텍스트 파일 내용에서 정규식(Python re)을 찾아 `경로:줄: 내용`으로 돌려준다. "
+            "호출부, 참조, 리소스 키를 찾을 때 쓴다. path_glob으로 검색할 파일을 좁힌다(전체는 빈 문자열). "
+            "예: pattern `WebViewActivity\\.newIntent`, path_glob `*.kt`."
+        ),
+        "strict": True,
+        "input_schema": {
+            "type": "object",
+            "properties": {"pattern": {"type": "string"}, "path_glob": {"type": "string"}},
+            "required": ["pattern", "path_glob"],
+            "additionalProperties": False,
+        },
+    },
 ]
 MAX_FIND_RESULTS = 100
+MAX_SEARCH_RESULTS = 100
+MAX_SEARCH_LINE_CHARS = 200
+MAX_SEARCH_FILE_BYTES = 1_000_000
 
 
 def split_frontmatter(text: str) -> tuple[list[str], str]:
@@ -429,11 +448,56 @@ def find_files(gh: GitHub, sha: str, pattern: str) -> tuple[str, bool]:
     return "\n".join(lines), False
 
 
+@functools.cache
+def repo_texts(gh: GitHub, sha: str) -> dict[str, str]:
+    """PR head의 소스 압축 파일을 받아 텍스트 파일 내용만 메모리에 둔다. 실행하지 않고 읽기만 한다."""
+    response = gh.get(f"tarball/{sha}", stream=True)
+    texts = {}
+    with tarfile.open(fileobj=response.raw, mode="r|gz") as archive:
+        for member in archive:
+            if not member.isfile() or member.size > MAX_SEARCH_FILE_BYTES:
+                continue
+            # 압축 파일 안 경로는 `<owner>-<repo>-<sha>/` 아래에 있다
+            path = member.name.split("/", 1)[-1]
+            data = archive.extractfile(member).read()
+            if b"\0" in data:
+                continue
+            try:
+                texts[path] = data.decode("utf-8")
+            except UnicodeDecodeError:
+                continue
+    return texts
+
+
+def search_code(gh: GitHub, sha: str, pattern: str, path_glob: str) -> tuple[str, bool]:
+    try:
+        regex = re.compile(pattern)
+    except re.error as e:
+        return f"정규식 오류: {e}", True
+    path_glob = path_glob.strip().lstrip("/")
+    results, total = [], 0
+    for path, text in sorted(repo_texts(gh, sha).items()):
+        if path_glob and not fnmatch.fnmatchcase(path, path_glob):
+            continue
+        for number, line in enumerate(text.splitlines(), start=1):
+            if regex.search(line):
+                total += 1
+                if len(results) < MAX_SEARCH_RESULTS:
+                    results.append(f"{path}:{number}: {line.strip()[:MAX_SEARCH_LINE_CHARS]}")
+    if not results:
+        return f"`{pattern}`에 맞는 줄이 없다", False
+    if total > MAX_SEARCH_RESULTS:
+        results.append(f"[{total}건 중 앞 {MAX_SEARCH_RESULTS}건만 보여 준다. 패턴이나 path_glob을 좁힌다]")
+    return "\n".join(results), False
+
+
 def run_tool(gh: GitHub, sha: str, name: str, tool_input: dict) -> tuple[str, bool]:
     """도구를 실행하고 (결과, 오류 여부)를 돌려준다. PR 코드는 GitHub API로만 읽는다."""
     try:
         if name == "find_files":
             return find_files(gh, sha, tool_input["pattern"])
+        if name == "search_code":
+            return search_code(gh, sha, tool_input["pattern"], tool_input["path_glob"])
         path = safe_repo_path(tool_input["path"])
         response = gh.session.get(gh._url(f"contents/{path}"), params={"ref": sha}, timeout=30)
         if response.status_code == 404:

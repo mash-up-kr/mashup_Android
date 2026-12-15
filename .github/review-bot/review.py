@@ -37,8 +37,8 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 BOT_DIR = Path(__file__).resolve().parent
 
 MODEL = "claude-opus-5-5"
-EFFORT = "medium"
-MAX_TURNS = 8
+EFFORT = "high"
+MAX_TURNS = 12
 MAX_TOKENS = 16_000
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 

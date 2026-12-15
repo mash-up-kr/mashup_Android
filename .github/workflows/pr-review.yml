@@ -1,0 +1,38 @@
+name: PR Review
+
+on:
+  pull_request_target:
+    types: [opened, ready_for_review]
+  issue_comment:
+    types: [created]
+
+permissions: {}
+
+jobs:
+  review:
+    if: >-
+      (github.event_name == 'pull_request_target'
+        && !github.event.pull_request.draft
+        && github.event.pull_request.head.repo.full_name == github.repository
+        && github.event.pull_request.user.type != 'Bot')
+      || (github.event_name == 'issue_comment'
+        && github.event.issue.pull_request
+        && github.event.comment.user.login == 'JaesungLeee'
+        && startsWith(github.event.comment.body, '@리뷰매숑이 review'))
+
+    # 워크플로우 단위로 걸면 조건에 안 맞는 PR 코멘트도 진행 중인 리뷰를 취소하므로 job 단위로 건다.
+    concurrency:
+      group: pr-review-${{ github.event.pull_request.number || github.event.issue.number }}
+      cancel-in-progress: true
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+    - uses: mash-up-branding/android-review-bot@ed5ed8db953e3ac2b6924132902f71f0b6db371a
+      with:
+        pr-number: ${{ github.event.pull_request.number || github.event.issue.number }}
+        client-id: ${{ vars.REVIEW_BOT_CLIENT_ID }}
+        private-key: ${{ secrets.REVIEW_BOT_PRIVATE_KEY }}
+        anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
+        api-key-expires-at: ${{ vars.ANTHROPIC_API_KEY_EXPIRES_AT }}

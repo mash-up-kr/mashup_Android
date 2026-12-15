@@ -5,6 +5,9 @@ on:
     types: [opened, ready_for_review]
   issue_comment:
     types: [created]
+  workflow_run:
+    workflows: [Android CI, Lint Check]
+    types: [completed]
 
 permissions: {}
 
@@ -29,10 +32,33 @@ jobs:
     timeout-minutes: 20
 
     steps:
-    - uses: mash-up-branding/android-review-bot@ed5ed8db953e3ac2b6924132902f71f0b6db371a
+    - uses: mash-up-branding/android-review-bot@9183f7ad67f21e0c0a92a706d194c3b480e65e68  # main
       with:
         pr-number: ${{ github.event.pull_request.number || github.event.issue.number }}
         client-id: ${{ vars.REVIEW_BOT_CLIENT_ID }}
         private-key: ${{ secrets.REVIEW_BOT_PRIVATE_KEY }}
         anthropic-api-key: ${{ secrets.ANTHROPIC_API_KEY }}
         api-key-expires-at: ${{ vars.ANTHROPIC_API_KEY_EXPIRES_AT }}
+
+  recheck:
+    # 리뷰가 CI보다 먼저 끝나 ② 판단이 남지 않았을 때, CI 완료 후 판단만 다시 매긴다.
+    if: >-
+      github.event_name == 'workflow_run'
+      && github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+
+    # 리뷰 job과 같은 group. 진행 중인 리뷰가 요약을 남긴 뒤 실행되고, 새 리뷰는 재판정을 취소한다.
+    concurrency:
+      group: pr-review-${{ github.event.workflow_run.pull_requests[0].number || github.event.workflow_run.head_sha }}
+      cancel-in-progress: false
+
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+    - uses: mash-up-branding/android-review-bot@9183f7ad67f21e0c0a92a706d194c3b480e65e68  # main
+      with:
+        mode: recheck
+        head-sha: ${{ github.event.workflow_run.head_sha }}
+        client-id: ${{ vars.REVIEW_BOT_CLIENT_ID }}
+        private-key: ${{ secrets.REVIEW_BOT_PRIVATE_KEY }}

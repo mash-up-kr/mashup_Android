@@ -41,6 +41,8 @@ dependencies {
     // compose swipe refresh
     implementation "com.google.accompanist:accompanist-swiperefresh:0.25.1"
 
+    implementation libs.androidx.lifecycle.runtime.compose
+
     implementation libs.google.dagger.hilt.android
     ksp libs.google.dagger.hilt.compiler
 

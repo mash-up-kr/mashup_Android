@@ -42,6 +42,8 @@ dependencies {
     implementation project(':feature:moreMenu:notice')
     debugImplementation project(':core:testing')
 
+    implementation libs.androidx.lifecycle.runtime.compose
+
     implementation libs.google.dagger.hilt.android
     ksp libs.google.dagger.hilt.compiler
 

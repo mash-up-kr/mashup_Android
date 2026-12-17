@@ -143,6 +143,7 @@ dependencies {
 
     // lifecycle viewmodel compose
     implementation libs.bundles.lifecycle
+    implementation libs.androidx.lifecycle.runtime.compose
 
     // coroutine test
     testImplementation libs.kotlinx.coroutine.test

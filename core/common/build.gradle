@@ -31,7 +31,6 @@ android {
         api libs.androidx.fragment.ktx
         api libs.androidx.appcompat
         api libs.androidx.constraintlayout
-        api libs.androidx.viewpager2
 
         // lifecycle
         api libs.bundles.lifecycle

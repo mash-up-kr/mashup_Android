@@ -121,9 +121,6 @@ dependencies {
     implementation libs.bundles.retrofit
     implementation libs.squareup.okhttp3
     implementation libs.squareup.okhttp3.logging.interceptor
-    // image
-    implementation libs.github.bumptech.glide
-    kapt libs.github.bumptech.glide.compiler
 
     // DataStore
     implementation libs.androidx.datastore

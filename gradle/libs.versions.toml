@@ -65,7 +65,6 @@ androidx-datastore = {group = "androidx.datastore", name = "datastore-preference
 
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycle" }
 androidx-lifecycle-viewmodel-ktx = { group = "androidx.lifecycle", name = "lifecycle-viewmodel-ktx", version.ref = "lifecycle" }
-androidx-lifecycle-livedata-ktx = { group = "androidx.lifecycle", name = "lifecycle-livedata-ktx", version.ref = "lifecycle" }
 androidx-lifecycle-runtime-compose = { group = "androidx.lifecycle", name = "lifecycle-runtime-compose", version.ref = "lifecycle" }
 
 androidx-camera-camera2 = {group = "androidx.camera", name = "camera-camera2", version.ref = "camera"}
@@ -121,7 +120,7 @@ mockito = {group = "org.mockito.kotlin", name = "mockito-kotlin", version.ref = 
 mockitoInline = {group = "org.mockito", name = "mockito-inline", version.ref = "mockitoInline"}
 
 [bundles]
-lifecycle = ["androidx-lifecycle-runtime-ktx", "androidx-lifecycle-viewmodel-ktx", "androidx-lifecycle-livedata-ktx"]
+lifecycle = ["androidx-lifecycle-runtime-ktx", "androidx-lifecycle-viewmodel-ktx"]
 firebase = ["google-firebase-analytics", "google-firebase-crashlytics", "google-firebase-messaging", "google-firebase-firestore"]
 camera = ["androidx-camera-camera2", "androidx-camera-lifecycle", "androidx-camera-view"]
 retrofit = ["squareup-retrofit2", "squareup-retrofit2-converter-moshi"]

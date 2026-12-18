@@ -5,7 +5,7 @@ import com.squareup.moshi.Moshi
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
-class GsonTest {
+class MoshiListAdapterTest {
 
     private val moshi: Moshi by lazy { Moshi.Builder().build() }
 

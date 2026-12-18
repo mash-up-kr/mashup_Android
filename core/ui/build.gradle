@@ -47,5 +47,4 @@ dependencies {
     api libs.androidx.compose.ui.util
 
     debugApi libs.androidx.compose.ui.tooling
-    api libs.bundles.composeViewPager
 }

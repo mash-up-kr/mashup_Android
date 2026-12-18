@@ -26,7 +26,6 @@ dataStore = "1.2.1"
 barcodeSacnner = "17.3.0"
 camera = "1.6.0"
 nav = "2.4.2"
-composeViewPager = "0.20.1"
 compose = '1.5.0'
 composeWebView = "0.24.13-rc"
 constraintlayoutCompose = "1.0.1"
@@ -95,8 +94,6 @@ google-mlkit = {group = "com.google.mlkit", name = "barcode-scanning", version.r
 
 google-android-material = {group="com.google.android.material", name="material", version.ref = "material"}
 
-google-accompanist-pager = {group = "com.google.accompanist", name = "accompanist-pager", version.ref = "composeViewPager"}
-google-accompanist-pager-indicators = {group = "com.google.accompanist", name = "accompanist-pager-indicators", version.ref = "composeViewPager"}
 google-accompanist-webview = {group = "com.google.accompanist", name = "accompanist-webview", version.ref = "composeWebView"}
 androidx-constraintlayout-compose = {group = "androidx.constraintlayout", name = "constraintlayout-compose", version.ref = "constraintlayoutCompose"}
 
@@ -123,7 +120,6 @@ camera = ["androidx-camera-camera2", "androidx-camera-lifecycle", "androidx-came
 retrofit = ["squareup-retrofit2", "squareup-retrofit2-converter-moshi"]
 moshi = ["squareup-moshi-kotlin", "squareup-moshi-adapters"]
 navigation = ["androidx-navigation-fragment", "androidx-navigation-ui"]
-composeViewPager = ["google-accompanist-pager", "google-accompanist-pager-indicators"]
 androidx-compose = ["androidx-compose-ui", "androidx-compose-ui-viewBinding", "androidx-compose-foundation",
     "androidx-compose-material", "androidx-compose-material3", "androidx-compose-ui-tooling-preview",
 "androidx-compose-ui-tooling", "androidx-compose-ui-util"]
